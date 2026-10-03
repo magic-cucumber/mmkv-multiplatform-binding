@@ -29,9 +29,16 @@ fun Project.library(
 internal fun Project.android() = extensions.configure<LibraryExtension>("android") {
     namespace = group.toString()
     compileSdk = 35
+    providers.gradleProperty("androidTestTargetSdk").orNull?.let {
+        testOptions.targetSdk = it.toInt()
+    }
+    // Android 15 blocks targetSdk < 24 unless this test installation flag is set.
+    if ((providers.gradleProperty("androidTestDeviceApi").orNull?.toInt() ?: 0) >= 35) {
+        installation.installOptions.add("--bypass-low-target-sdk-block")
+    }
 
     defaultConfig {
-        minSdk = 28
+        minSdk = 23
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 }

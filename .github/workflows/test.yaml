@@ -60,7 +60,20 @@ jobs:
 
 
   test-android:
+    name: Test Android ${{ matrix.android }} (API ${{ matrix.api-level }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - android: '6'
+            api-level: 23
+          - android: '9'
+            api-level: 28
+          - android: '12'
+            api-level: 31
+          - android: '15'
+            api-level: 35
     permissions:
       contents: read
     steps:
@@ -71,6 +84,8 @@ jobs:
 
       - name: Run Test
         uses: ./.github/actions/test-android
+        with:
+          api-level: ${{ matrix.api-level }}
 
   test-ios:
     runs-on: macos-15

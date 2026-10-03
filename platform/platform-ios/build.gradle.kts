@@ -45,7 +45,7 @@ val prepareMMKVIosArm64Build = tasks.register<Exec>("processIosArm64Build") {
         System.getProperty("os.name").startsWith("Mac")
     }
     workingDir(rootProject.file("MMKV/iOS/MMKV"))
-    val cmd = "xcodebuild -configuration Release -sdk iphoneos ARCHS=arm64 BUILD_DIR=${project.file("build/mmkv")}"
+    val cmd = "xcodebuild -configuration Release -sdk iphoneos ARCHS=arm64 IPHONEOS_DEPLOYMENT_TARGET=15.0 BUILD_DIR=${project.file("build/mmkv")}"
     commandLine("zsh","-c",cmd)
 }
 
@@ -62,7 +62,7 @@ val prepareMMKVIosSimulatorArm64Build = tasks.register<Exec>("prepareMMKVIosSimu
         System.getProperty("os.name").startsWith("Mac")
     }
     workingDir(rootProject.file("MMKV/iOS/MMKV"))
-    val cmd = "xcodebuild -configuration Release -sdk iphonesimulator ARCHS=arm64 BUILD_DIR=${project.file("build/mmkv")}"
+    val cmd = "xcodebuild -configuration Release -sdk iphonesimulator ARCHS=arm64 IPHONEOS_DEPLOYMENT_TARGET=15.0 BUILD_DIR=${project.file("build/mmkv")}"
     commandLine("zsh","-c",cmd)
 }
 

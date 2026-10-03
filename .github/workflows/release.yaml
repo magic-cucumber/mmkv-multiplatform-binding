@@ -91,8 +91,21 @@ jobs:
         uses: ./.github/actions/test-jvm
 
   test-android:
+    name: Test Android ${{ matrix.android }} (API ${{ matrix.api-level }})
     if: ${{ inputs.RELEASE_LIB_PLATFORM_ANDROID || inputs.RELEASE_LIB_CORE || inputs.RELEASE_LIB_CORE_EXT }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - android: '6'
+            api-level: 23
+          - android: '9'
+            api-level: 28
+          - android: '12'
+            api-level: 31
+          - android: '15'
+            api-level: 35
     permissions:
       contents: read
     steps:
@@ -103,6 +116,8 @@ jobs:
 
       - name: Run Test
         uses: ./.github/actions/test-android
+        with:
+          api-level: ${{ matrix.api-level }}
 
   test-ios:
     if: ${{ inputs.RELEASE_LIB_PLATFORM_IOS || inputs.RELEASE_LIB_CORE || inputs.RELEASE_LIB_CORE_EXT }}

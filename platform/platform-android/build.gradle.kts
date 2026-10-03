@@ -13,9 +13,15 @@ version()
 android {
     namespace = "top.kagg886.mkmb.android"
     compileSdk = 35
+    providers.gradleProperty("androidTestTargetSdk").orNull?.let {
+        testOptions.targetSdk = it.toInt()
+    }
+    if ((providers.gradleProperty("androidTestDeviceApi").orNull?.toInt() ?: 0) >= 35) {
+        installation.installOptions.add("--bypass-low-target-sdk-block")
+    }
 
     defaultConfig {
-        minSdk = 28
+        minSdk = 23
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
