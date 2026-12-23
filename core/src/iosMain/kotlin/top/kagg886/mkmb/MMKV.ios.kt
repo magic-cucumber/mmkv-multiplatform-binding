@@ -3,144 +3,101 @@ package top.kagg886.mkmb
 import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.update
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.darwin.NSObject
 
-internal class AppleMMKV(internal val handle: NSObject) : MMKV {
+internal class AppleMMKV(private val binding: AppleBinding) : MMKV {
     private var alive by atomic(true)
 
-    override fun set(key: String, value: Int, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setInt(handle, key, value, expire)
+    internal inline fun <T> access(block: AppleBinding.() -> T): T {
+        if (!alive) throw MMKVException("MMKV instance $binding was destroyed")
+        return binding.block()
     }
 
-    override fun set(key: String, value: String, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setString(handle, key, value, expire)
-    }
+    override fun set(key: String, value: Int, expire: Int) =
+        access { setInt(key, value, expire) }
 
-    override fun set(key: String, value: ByteArray, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setData(handle, key, value, expire)
-    }
+    override fun set(key: String, value: String, expire: Int) =
+        access { setString(key, value, expire) }
 
-    override fun set(key: String, value: List<String>, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setStringList(handle, key, value, expire)
-    }
+    override fun set(key: String, value: ByteArray, expire: Int) =
+        access { setData(key, value, expire) }
 
-    override fun set(key: String, value: Boolean, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setBool(handle, key, value, expire)
-    }
+    override fun set(key: String, value: List<String>, expire: Int) =
+        access { setStringList(key, value, expire) }
 
-    override fun set(key: String, value: Long, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setLong(handle, key, value, expire)
-    }
+    override fun set(key: String, value: Boolean, expire: Int) =
+        access { setBool(key, value, expire) }
 
-    override fun set(key: String, value: Float, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setFloat(handle, key, value, expire)
-    }
+    override fun set(key: String, value: Long, expire: Int) =
+        access { setLong(key, value, expire) }
 
-    override fun set(key: String, value: Double, expire: Int) {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        NativeMMKVImpl.setDouble(handle, key, value, expire)
-    }
+    override fun set(key: String, value: Float, expire: Int) =
+        access { setFloat(key, value, expire) }
 
-    override fun getInt(key: String): Int {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getInt(handle, key)
-    }
+    override fun set(key: String, value: Double, expire: Int) =
+        access { setDouble(key, value, expire) }
 
-    override fun getString(key: String): String {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getString(handle, key)
-    }
+    override fun getInt(key: String): Int =
+        access { getInt(key) }
 
-    override fun getByteArray(key: String): ByteArray {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getData(handle, key)
-    }
+    override fun getString(key: String): String =
+        access { getString(key) }
 
-    override fun getStringList(key: String): List<String> {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getStringList(handle, key)
-    }
+    override fun getByteArray(key: String): ByteArray =
+        access { getData(key) }
 
-    override fun getBoolean(key: String): Boolean {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getBool(handle, key)
-    }
+    override fun getStringList(key: String): List<String> =
+        access { getStringList(key) }
 
-    override fun getLong(key: String): Long {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getLong(handle, key)
-    }
+    override fun getBoolean(key: String): Boolean =
+        access { getBool(key) }
 
-    override fun getFloat(key: String): Float {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getFloat(handle, key)
-    }
+    override fun getLong(key: String): Long =
+        access { getLong(key) }
 
-    override fun getDouble(key: String): Double {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.getDouble(handle, key)
-    }
+    override fun getFloat(key: String): Float =
+        access { getFloat(key) }
 
-    override fun remove(key: String): Boolean {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.remove(handle, key)
-    }
+    override fun getDouble(key: String): Double =
+        access { getDouble(key) }
 
-    override fun clear() {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.clear(handle)
-    }
+    override fun remove(key: String): Boolean =
+        access { remove(key) }
+
+    override fun clear() =
+        access { clear() }
 
     override fun destroy(): Boolean {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        val bool = NativeMMKVImpl.destroy(handle)
-        if (bool) {
-            alive = false
-        }
-        return bool
+        if (!alive) return false
+        val removed = binding.destroy()
+        if (removed) alive = false
+        return removed
     }
 
-    override fun isAlive(): Boolean {
-        alive = NativeMMKVImpl.isAlive(handle)
-        return alive
-    }
+    override fun isAlive(): Boolean = alive && binding.isAlive()
 
-    override fun size(): Int {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.size(handle)
-    }
+    override fun size(): Int =
+        access { size() }
 
-    override fun allKeys(): List<String> {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.allKeys(handle)
-    }
+    override fun allKeys(): List<String> =
+        access { allKeys() }
 
-    override fun exists(key: String): Boolean {
-        if (!alive) throw MMKVException("MMKV instance $handle was destroyed")
-        return NativeMMKVImpl.exists(handle, key)
-    }
+    override fun exists(key: String): Boolean =
+        access { exists(key) }
 
 }
 
 @OptIn(ExperimentalForeignApi::class)
 actual fun MMKV.Companion.defaultMMKV(mode: MMKVMode, cryptKey: String?): MMKV {
-    return AppleMMKV(NativeMMKVImpl.defaultMMKV(mode.value.toULong(), cryptKey))
+    return AppleMMKV(AppleBinding.defaultMMKV(mode.value.toULong(), cryptKey))
 }
 @OptIn(ExperimentalForeignApi::class)
 actual fun MMKV.Companion.mmkvWithID(id: String, mode: MMKVMode, cryptKey: String?): MMKV {
-    return AppleMMKV(NativeMMKVImpl.mmkvWithID(id, mode.value.toULong(), cryptKey))
+    return AppleMMKV(AppleBinding.mmkvWithID(id, mode.value.toULong(), cryptKey))
 }
 
 actual fun MMKV.Companion.initialize(path: String, options: MMKVOptions) {
     if (_initialized.value) error("MMKV was already initialized")
-    NativeMMKVImpl.initializeByPath(path, options.logLevel.ordinal.toULong()) { level, tag, it ->
+    AppleBinding.initializeByPath(path, options.logLevel.ordinal.toULong()) { level, tag, it ->
         options.logFunc(MMKVOptions.LogLevel.from(level.toInt()), tag, it)
     }
     _initialized.update { true }
@@ -155,7 +112,7 @@ actual fun MMKV.Companion.initialize(path: String, options: MMKVOptions) {
  * @see initialize
  */
 fun MMKV.Companion.initializeWithMultiProcess(group: String, options: MMKVOptions) {
-    NativeMMKVImpl.initializeByGroup(group, options.logLevel.ordinal.toULong()) { level, tag, it ->
+    AppleBinding.initializeByGroup(group, options.logLevel.ordinal.toULong()) { level, tag, it ->
         options.logFunc(MMKVOptions.LogLevel.from(level.toInt()), tag, it)
     }
     _initialized.update { true }

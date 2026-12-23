@@ -75,15 +75,4 @@ tasks.named("cinteropTestMmkvIosSimulatorArm64") {
 }
 
 
-//cinteropTestMmkvcIosSimulatorArm64
-//cinteropTestMmkvcIosArm64
-//cinterop    MmkvcIosSimulatorArm64
-//cinterop    MmkvcIosArm64
-
-//for (task in listOf("cinteropTestMmkvcIosSimulatorArm64", "cinteropTestMmkvcIosArm64", "cinteropMmkvcIosSimulatorArm64", "cinteropMmkvcIosArm64")) {
-//    tasks.named(task) {
-//        dependsOn(processIosArm64Build)
-//    }
-//}
-
 publishing(KotlinMultiplatform(sourcesJar = true))

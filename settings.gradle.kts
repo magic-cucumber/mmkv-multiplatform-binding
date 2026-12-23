@@ -32,6 +32,7 @@ dependencyResolutionManagement {
     }
 }
 include(":core")
+include(":core-swig")
 include(":core-java")
 include(":ext")
 include(":benchmark")

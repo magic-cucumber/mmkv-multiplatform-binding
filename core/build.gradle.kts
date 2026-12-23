@@ -13,6 +13,9 @@ plugins {
 group = "top.kagg886.mkmb"
 val coreVersion = version()
 
+val swigJava = configurations.create("swigJava") { isCanBeConsumed = false }
+dependencies { add(swigJava.name, project(mapOf("path" to ":core-swig", "configuration" to "java"))) }
+
 library {
     sourceSets {
         commonMain.dependencies {
@@ -45,6 +48,16 @@ library {
         }
     }
 }
+
+extensions.configure<org.gradle.api.tasks.SourceSetContainer>("sourceSets") {
+    named("jvmMain") { java.srcDir(swigJava) }
+}
+android.sourceSets.getByName("main").java.srcDir(swigJava)
+
+// AtomicFU replaces the JVM compilation output with transformed Kotlin classes.
+val bindingClasses = tasks.named<JavaCompile>("compileJvmMainJava").flatMap { it.destinationDirectory }
+tasks.named<Jar>("jvmJar") { from(bindingClasses) }
+dependencies { add("jvmTestRuntimeOnly", files(bindingClasses)) }
 
 publishing(KotlinMultiplatform(sourcesJar = true))
 

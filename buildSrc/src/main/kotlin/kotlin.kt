@@ -1,6 +1,5 @@
 import com.android.build.gradle.LibraryExtension
 import org.gradle.api.Project
-import org.jetbrains.compose.android.AndroidExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
@@ -20,6 +19,14 @@ fun Project.library(
         iosArm64()
         iosSimulatorArm64()
 
+        applyDefaultHierarchyTemplate {
+            common {
+                group("jvmAndAndroid") {
+                    withJvm()
+                    withAndroidTarget()
+                }
+            }
+        }
         block()
     }
     android()

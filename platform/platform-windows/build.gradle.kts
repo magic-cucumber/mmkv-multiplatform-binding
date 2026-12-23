@@ -1,8 +1,5 @@
 import com.vanniktech.maven.publish.KotlinJvm
 
-import java.io.FileInputStream
-import java.security.MessageDigest
-
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("com.vanniktech.maven.publish")
@@ -11,22 +8,6 @@ plugins {
 group = "top.kagg886.mkmb"
 version()
 
-kotlin {
-    jvmToolchain(22)
-}
-
-val processBuild = tasks.register<Exec>("processBuild") {
-    onlyIf {
-        System.getProperty("os.name").startsWith("Win")
-    }
-    workingDir = project.file("native-binding-windows")
-    commandLine("msbuild","native-binding-windows.sln","/p:Configuration=Release")
-}
-
-// Configure JVM processResources task
-tasks.named<ProcessResources>("processResources") {
-    dependsOn(processBuild)
-    from(project.file("native-binding-windows/x64/Release/mmkvc.dll"))
-}
-
+kotlin { jvmToolchain(22) }
+desktopNative(JvmTarget.WINDOWS)
 publishing(KotlinJvm())

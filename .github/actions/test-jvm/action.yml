@@ -4,5 +4,5 @@ runs:
   using: "composite"
   steps:
     - name: Test it
-      run: ./gradlew jvmTest
+      run: ./gradlew jvmTest :core-java:test
       shell: bash 

@@ -8,10 +8,10 @@ import kotlinx.cinterop.ObjCClass
 fun MMKV.getNSCoding(key:String, clazz: ObjCClass): Any? {
     val apple = this as AppleMMKV
 
-    return NativeMMKVImpl.getNSCoding(apple.handle,key,clazz)
+    return apple.access { getNSCoding(key, clazz) }
 }
 
 fun MMKV.set(key:String,value:NSObject?,expire:Int = 0) {
     val apple = this as AppleMMKV
-    NativeMMKVImpl.setNSCoding(apple.handle,key,value,expire)
+    apple.access { setNSCoding(key, value, expire) }
 }

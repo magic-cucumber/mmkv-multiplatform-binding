@@ -43,7 +43,7 @@ dependencies {
 
 #### For JVM (Desktop) Platforms
 
-Desktop platforms require platform-specific native libraries. **Requires Java 22+** (uses [Project Panama](https://openjdk.org/projects/panama/) for FFI).
+Desktop platforms require platform-specific native libraries. **Requires Java 22+**. Use the same version of the JNI platform library and core.
 
 ```kotlin
 kotlin {
@@ -140,6 +140,12 @@ encrypted.set("password", "p@ssw0rd")
 // Multi-process
 val shared = MMKV.mmkvWithID("shared", mode = MMKVMode.MULTI_PROCESS)
 ```
+
+## Building from source
+
+Initialize the submodule and use JDK 22, CMake 3.22.1+ and a C++20 compiler or the Android NDK. Run `./gradlew :core:jvmTest` to prepare SWIG 4.5.1 and build the desktop JNI library for the host. The first build downloads SWIG from files.pythonhosted.org. To use a local installation, set `-PswigExecutable=/path/to/swig`.
+
+`:core-swig:generateSwigBindings` generates Java and JNI C++ sources from the official `MMKVBridge.h` into `core-swig/build/generated`. Android and desktop share the generated sources and `jvmAndAndroidMain`. String lists and boolean removal results use the official C++ methods. iOS uses Kotlin/Native cinterop with the official Objective-C SDK.
 
 ## License
 

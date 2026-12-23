@@ -24,6 +24,21 @@ class MMKVReadWriteTest {
     }
 
     @Test
+    fun testEmptyValuesAndUnicode() {
+        val mmkv = MMKV.mmkvWithID("test-empty-values")
+        mmkv.clear()
+        mmkv.set("bytes", byteArrayOf())
+        mmkv.set("list", emptyList<String>())
+        mmkv.set("🎉", "中文\u0000🎉")
+        assertTrue(mmkv.exists("bytes"))
+        assertTrue(mmkv.exists("list"))
+        assertContentEquals(byteArrayOf(), mmkv.getByteArray("bytes"))
+        assertContentEquals(emptyList<String>(), mmkv.getStringList("list"))
+        assertEquals("中文\u0000🎉", mmkv.getString("🎉"))
+        assertTrue("🎉" in mmkv.allKeys())
+    }
+
+    @Test
     fun testMMKVIntStore() {
         val mmkv = MMKV.mmkvWithID("test-int-store")
         assertEquals(0, mmkv.getInt("key"))
@@ -83,7 +98,7 @@ class MMKVReadWriteTest {
 
     @Test
     fun testMMKVStringListStore() {
-        val target = listOf("qww", "UTF-8", "字符串？")
+        val target = listOf("qww", "UTF-8", "字符串？", "", "qww", "🎉")
         val mmkv = MMKV.mmkvWithID("test-string-list-store")
         assertContentEquals(listOf(), mmkv.getStringList("key"))
         mmkv.set("key", target)
@@ -172,7 +187,7 @@ class MMKVReadWriteTest {
 
     @Test
     fun testMMKVExpireStringListTest() = runBlocking {
-        val target = listOf("qww", "UTF-8", "字符串？")
+        val target = listOf("qww", "UTF-8", "字符串？", "", "qww", "🎉")
         val mmkv = MMKV.mmkvWithID("test-expire-string-list-store")
         assertFalse(mmkv.exists("key"))
         mmkv.set("key", target, 3)

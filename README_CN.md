@@ -43,7 +43,7 @@ dependencies {
 
 #### JVM（桌面）平台
 
-桌面平台需要引入平台特定的原生库。**需要 Java 22+**（使用 [Project Panama](https://openjdk.org/projects/panama/) 做 FFI 绑定）。
+桌面平台需要引入平台特定的原生库。**需要 Java 22+**。JNI 平台库与 core 必须使用相同版本。
 
 ```kotlin
 kotlin {
@@ -142,9 +142,12 @@ encrypted.set("password", "p@ssw0rd")
 val shared = MMKV.mmkvWithID("shared", mode = MMKVMode.MULTI_PROCESS)
 ```
 
+## 从源码构建
+
+初始化子模块后使用 JDK 22 和 CMake 3.22.1+ 构建。桌面端需要对应 C++20 编译器，Android 需要 NDK。执行 `./gradlew :core:jvmTest` 会自动准备 SWIG 4.5.1 并构建当前桌面平台的 JNI 库。首次运行需要访问 files.pythonhosted.org，也可通过 `-PswigExecutable=/path/to/swig` 指定本地安装。
+
+`:core-swig:generateSwigBindings` 从官方 `MMKVBridge.h` 生成 Java 和 JNI C++ 源码到 `core-swig/build/generated`。Android 和桌面共用生成物及 `jvmAndAndroidMain`。字符串列表和带布尔返回值的删除操作使用官方 C++ 接口。iOS 通过 Kotlin/Native cinterop 使用官方 Objective-C SDK。
+
 ## 许可证
 
 详见 [LICENSE](./LICENSE)
-
-
-

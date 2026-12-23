@@ -3,12 +3,18 @@ import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
 
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
     id("com.vanniktech.maven.publish")
 }
 
 group = "top.kagg886.mkmb"
 version()
+
+val wrapper = prepareJni()
+tasks.configureEach {
+    if (name.startsWith("configureCMake") || name.startsWith("buildCMake") || name == "preBuild") {
+        dependsOn(wrapper)
+    }
+}
 
 android {
     namespace = "top.kagg886.mkmb.android"
@@ -27,7 +33,7 @@ android {
         consumerProguardFiles("consumer-rules.pro")
         externalNativeBuild {
             cmake {
-                cppFlags("-std=c++17")
+                arguments("-DSWIG_WRAPPER=" + layout.buildDirectory.file("jni/mmkv_wrap.cpp").get().asFile.invariantSeparatorsPath)
                 abiFilters("arm64-v8a", "x86", "x86_64")
             }
         }
@@ -41,7 +47,7 @@ android {
     }
     externalNativeBuild {
         cmake {
-            path("src/main/cpp/CMakeLists.txt")
+            path("../CMakeLists.txt")
             version = "3.22.1"
         }
     }
